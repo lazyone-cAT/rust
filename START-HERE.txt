@@ -1,0 +1,139 @@
+LumaPuppet Studio 0.1.0
+Windows x64 preview
+
+FIRST MINUTE
+
+1. Extract the whole ZIP. Open LumaPuppet.exe. This portable build is unsigned.
+   It uses the Windows audio, camera, controller and graphics APIs. You do
+   not need to install Rust to run it.
+2. Move your mouse over the stage. Maple's eyes follow the pointer. Hold
+   Space to speak, B to blink or both together. Click a pose to pin it.
+   Click Auto or press Escape to return to live control.
+3. Click Mic off at the bottom to enable the default microphone. Open Inputs
+   to adjust gain until speech clears the purple mark on the meter and room
+   noise stays below it. Hold controls how long the mouth stays open.
+4. Save your project with Ctrl+S. An asterisk marks unsaved changes. Files
+   with the .luma extension include artwork, scenes, expressions and nodes.
+   Device permissions and active sessions are never loaded from projects.
+
+MAKE AN AVATAR
+
+Use + beside Scenes for an empty scene. Click Import artwork or drag images
+onto the stage. Click a layer and fill its Idle, Talk, Blink and Both slots.
+Right-click an optional slot to clear it. For a single layered face, assign
+just the Talk slot to a mouth and just the Blink slot to the eyes. Missing
+slots fall back to the nearest available pose.
+
+Drag a visible part on the stage to move it. Scroll to zoom, middle-drag to
+pan, or click Fit to reset the view. The Inspector's Attached to control
+lets a hat follow the head and a head follow the body. Coordinates are
+relative to the parent. Attachment keeps the resting position. The layer
+list runs front to back. Use the arrows under the list to reorder artwork.
+The lock icon appears on hover. The eye icon toggles visibility.
+
+Adjust tint, opacity, scale, tilt, bob, sway and jump. Scroll down in the
+Inspector for visibility filters and horizontal sprite sheets. Set Frames
+to the number of equal-width cells and FPS to the desired animation speed.
+Animated GIFs loop with their frame delays. WebP and PNG use still images.
+
+Click + beside Expression to add a look. Rename the selected look inside
+the dropdown. Set each layer's visibility filter to the intended expression.
+Layers set to All expressions remain shared. Ctrl+Z and Ctrl+Y undo and redo.
+Use File > Add starter scene to get another copy of Maple.
+
+CONNECT THE NODES
+
+Open Nodes. The first row turns mouse position into eye movement. The second
+row enlarges the sparkles on speech. Click an entry on the left to add it.
+Click a right-hand port, then a left-hand port. A node can feed several
+other nodes. Right-click an input to unplug it. Cycles are rejected.
+Click a node for its controls, input dropdowns and live values. Drag cards
+to rearrange them. Middle-drag the background to pan and scroll to zoom.
+
+Try connecting Key / button (65 for A) to Toggle and then Show if. Pick
+Headphones as the target. Tap A to switch the accessory on and off. Try
+Sine wave into Rotate for a continuous tilt. An Expression node activates
+the specified look while its input exceeds 0.5. Force talk and Force blink
+override the slots on the target layer only.
+
+Formula uses a small postfix language. Push a, b, t (seconds) or numbers,
+then apply + - * / min max abs sin cos or sat. The expression
+a b + 0.5 * averages two inputs. Invalid expressions produce zero.
+
+STREAMING
+
+Click Open output. In OBS, create a Window Capture source for LumaPuppet
+Output. Select the client area if needed. Add a Chroma Key filter matching
+the background selected under Inputs. Green is the default. Choose pink
+if your avatar contains green. The same capture window works with other
+recorders that support window capture. The output is video only. Configure
+your microphone separately in the recorder. Keep both windows open.
+
+Start with 30 fps. Try 24 or 15 in Inputs if you also run a game on a low
+memory PC. Keep GIFs short, scale oversized art down before import and
+disable the camera unless needed. The project canvas is 960 by 600. The
+output window can be resized and retains the composition's aspect ratio.
+
+DEVICES AND THE DUET EXAMPLE
+
+External devices and background controls start off. Microphone 0 uses the
+Windows default. Other microphone numbers begin at 1. Camera and MIDI
+devices begin at 0. Disable a device before changing its index. Camera nodes
+use frame motion and average brightness, with no face or landmark tracking.
+MIDI note velocity and CC values share channels. Gamepad input uses the
+first XInput controller, its left stick and button bits 0 to 15. Check
+global controls if the avatar should follow the primary-screen cursor and
+assigned buttons while another window has focus. Space and B are included.
+
+Open examples/Duet.luma via File > Open project. Space or mic controls
+the left avatar. Enable WebSocket in Inputs for the guest. One local client
+can send text frames to ws://127.0.0.1:39241/control with JSON such as
+{"channel":1,"value":1}
+Channels are 1 to 8 and values are clamped to -1 through 1. Send zero to
+release the control. The listener accepts local native clients without an
+Origin header. It resets values on disconnect. It has no authentication,
+so enable it only when you trust other local programs. No cloud relay or
+remote session is included. The optional Guest.ps1 example sends eight
+values on channel 1. From PowerShell in the extracted folder, run
+.\examples\Guest.ps1
+if your local policy permits scripts. You can also assign a keyboard input
+in place of the WebSocket node to perform with both avatars locally.
+
+FILE COMPATIBILITY
+
+Use File > Open project for a .luma file. Import artwork merges the current
+scene from a second .luma file into your scene. For conversion, start with
+an empty scene, import, inspect the result and save a new .luma project.
+
+* Modern mini .veado files support named states and four pose images with
+  RAW. or VDD. textures. Import reads the first frame of each slot. Export
+  bakes the current scene at rest into four 960 by 600 stills per expression.
+  The sample Maple.veado demonstrates the result. Source transitions,
+  animation timing, anchors, shortcuts and effects are omitted. Legacy
+  .veadomini and full dynamic .veado rigs are unsupported.
+* PNGTuber Plus .save imports embedded sprites and approximates placement,
+  parenting, stacking, horizontal sheets, talk, blink and costume filters.
+  Recheck physics, masks, timing and alignment. External-image saves need
+  to be re-saved with embedded images in the original program.
+* HÖNK .json recovery looks for local PNG references and nearby images
+  folders. It places sprites at the center and uses simple filename hints.
+  Rebuild positioning, visemes, eye mapping and expressions manually.
+* PNG export captures the selected pose at rest with transparency. Live
+  graph effects and ongoing animations are excluded from still exports.
+
+LIMITS AND TROUBLESHOOTING
+
+File size limit 128 MiB. Maximum image dimensions 4096 by 4096. Decoded
+project art budget 256 MiB. Maximum 512 frames per GIF, 32 scenes, 256
+layers and 512 nodes per scene. Mini export supports up to 14 expressions.
+Large exports and imports run synchronously. Keep original files separately.
+
+If the mouth stays still, release any pinned pose, resume playback, check
+the meter and inspect your Talk slot. If the mic is unavailable, check
+Windows desktop app microphone permissions and the selected device. This
+build requires Windows Media Foundation and an OpenGL-capable graphics
+driver. Windows N editions may need the Media Feature Pack.
+
+This is an independent preview. Windows device access, actual OBS recording
+and interoperability in other avatar apps have not been verified on a
+Windows PC. See ThirdParty.txt for bundled components and font notices.
